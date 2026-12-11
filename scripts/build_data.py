@@ -143,10 +143,8 @@ def norm_polymarket(e: dict):
         return None
     title = e.get("title", "")
     ladder = bool(re.search(r"by\s*(\.\.\.|…|_+)|hit .* in|price will|how many", title, re.I)) and len(outcomes) > 1
-    if ladder:
-        outcomes.sort(key=lambda o: o.get("_k", 0))
-    else:
-        outcomes.sort(key=lambda o: o["p"], reverse=True)
+    # toujours du plus probable au moins probable
+    outcomes.sort(key=lambda o: o["p"], reverse=True)
     for o in outcomes:
         o.pop("_k", None)
     return {
@@ -159,7 +157,7 @@ def norm_polymarket(e: dict):
         "cat": cat,
         "tags": tags[:6],
         "binary": len(outcomes) == 1,
-        "outcomes": outcomes[:12],
+        "outcomes": outcomes,
         "volume": round(fnum(e.get("volume"))),
         "volume24h": round(fnum(e.get("volume24hr"))),
         "liquidity": round(fnum(e.get("liquidity"))),
@@ -235,7 +233,7 @@ def norm_kalshi(e: dict):
         "cat": cat,
         "tags": [e.get("category", "")],
         "binary": binary,
-        "outcomes": outcomes[:12],
+        "outcomes": outcomes,
         "volume": round(vol),
         "volume24h": round(sum(fnum(m.get("volume_24h_fp")) for m in markets)),
         "liquidity": round(sum(fnum(m.get("open_interest_fp")) for m in markets)),
