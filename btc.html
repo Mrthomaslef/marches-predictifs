@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Bitcoin — prix estimé par mois (marchés prédictifs)</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+:root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#26304f;--tx:#e6e9f5;--mut:#8b93b3;--acc:#818cf8;--yes:#22c55e;--no:#ef4444;--warn:#f59e0b;--btc:#f7931a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;touch-action:manipulation}
+@media (hover:none) and (pointer:coarse){html,body{overscroll-behavior-y:contain}}
+a{color:var(--acc);text-decoration:none}
+button{font:inherit;color:inherit;touch-action:manipulation}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;line-height:1.1}
+header small{color:var(--mut);font-size:12px;display:block}
+.back{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--tx)}
+main{max-width:980px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 48px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile .k{font-size:12px;color:var(--mut)}
+.tile .v{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chartwrap{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0f1530;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tip b{font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.med{font-weight:800;white-space:nowrap!important}
+.pill{font-size:11px;border-radius:999px;padding:1px 7px;font-weight:600}
+.pill.élevée{background:rgba(34,197,94,.15);color:var(--yes)}.pill.moyenne{background:rgba(245,158,11,.15);color:var(--warn)}.pill.faible{background:rgba(239,68,68,.15);color:var(--no)}
+.mkt{font-size:10.5px;color:var(--btc);margin-left:4px}
+.note{font-size:13px;color:var(--mut);line-height:1.55}
+.note b{color:var(--tx)}
+.fit{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:12.5px}
+.fit div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+#ptr{position:fixed;left:50%;top:0;width:36px;height:36px;margin-left:-18px;display:grid;place-items:center;transform:translateY(-60px);opacity:0;pointer-events:none;z-index:50;background:var(--acc);color:#0b1020;border-radius:50%;transition:transform .2s,opacity .2s}
+#ptr.spin svg{animation:ptrspin .8s linear infinite}@keyframes ptrspin{to{transform:rotate(360deg)}}
+.y{display:none}.pp{color:var(--mut)}
+@media (max-width:620px){.tile .v{font-size:22px}th,td{padding:6px 3px;font-size:12.5px;white-space:normal}.x{display:none}.y{display:table;margin-top:2px}.pp{display:block;font-size:11px}.mkt{display:block;margin:0}.tbl{overflow-x:visible}}
+</style>
+</head>
+<body>
+<div id="ptr" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
+<header>
+  <a class="back" href="./" aria-label="Retour aux marchés">←</a>
+  <div><h1>₿ Bitcoin — prix estimé par mois</h1><small id="upd">Chargement…</small></div>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Trajectoire estimée (fin de chaque mois)</h2>
+    <div class="legend">
+      <span><i style="background:var(--btc)"></i>Médiane (prix central)</span>
+      <span><i style="background:rgba(247,147,26,.38)"></i>50 % de chances</span>
+      <span><i style="background:rgba(247,147,26,.16)"></i>80 % de chances</span>
+    </div>
+    <div class="chartwrap" id="chartwrap"><svg id="chart" role="img" aria-label="Prix du Bitcoin estimé par mois"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Tableau mois par mois</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Fin de mois</th><th>Médiane</th><th>Tranche la + probable</th><th class="x">50 % entre</th><th>80 % entre</th><th class="x">&gt; 100k</th><th class="x">&lt; 40k</th><th class="x">Fiabilité</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card note" id="method"></section>
+
+  <section class="card">
+    <h2>Contrôle : marchés vs modèle</h2>
+    <p class="note" style="margin-top:0">Probabilité qu'a le BTC de toucher chaque seuil avant la date, cotée par le marché puis recalculée par le modèle.</p>
+    <div class="fit" id="fit"></div>
+  </section>
+</main>
+<script src="data/btc_embedded.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let D=window.BTC_FORECAST||null;
+const usd=v=>v>=1e6?(v/1e6).toFixed(2)+" M$":Math.round(v).toLocaleString("fr-FR")+" $";
+const k$=v=>v>=1000?Math.round(v/1000)+"k":Math.round(v)+"";
+const pc=p=>p<0.005?"<1 %":p>0.995?">99 %":Math.round(p*100)+" %";
+const ago=s=>{const m=Math.round((Date.now()-new Date(s))/6e4);return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
+
+function render(){
+  if(!D||!D.months?.length){$("#upd").textContent="Données indisponibles";return}
+  const M=D.months;
+  $("#upd").textContent=`Cours actuel ${usd(D.spot)} · màj ${ago(D.generated)}`;
+  const nx=M[0], ly=M[M.length-1];
+  $("#tiles").innerHTML=[
+    ["Cours actuel",usd(D.spot),"Coinbase BTC-USD"],
+    [nx.label,usd(nx.p50),`tranche la + probable ${k$(nx.mode_lo)}–${k$(nx.mode_hi)} $ (${pc(nx.mode_p)})`],
+    [ly.label,usd(ly.p50),`80 % de chances entre ${k$(ly.p10)} et ${k$(ly.p90)} $`],
+    ["BTC > 100k fin "+ly.label.replace("fin ",""),pc(ly.p_above_100k),`sous 40k : ${pc(ly.p_below_40k)}`],
+  ].map(([k,v,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+  $("#rows").innerHTML=M.map(m=>`<tr><td>${m.label.replace("fin ","")}${m.source==="marche"?'<span class="mkt">marché direct</span>':""}<span class="y pill ${m.fiabilite}">${m.fiabilite}</span></td><td class="med">${usd(m.p50)}</td><td>${k$(m.mode_lo)}–${k$(m.mode_hi)} $ <span class="pp">(${pc(m.mode_p)})</span></td><td class="x">${k$(m.p25)}–${k$(m.p75)}</td><td>${k$(m.p10)}–${k$(m.p90)}</td><td class="x">${pc(m.p_above_100k)}</td><td class="x">${pc(m.p_below_40k)}</td><td class="x"><span class="pill ${m.fiabilite}">${m.fiabilite}</span></td></tr>`).join("");
+
+  const mo=D.model;
+  $("#method").innerHTML=`<h2>Comment c'est calculé</h2>
+  <p>Le modèle est calibré sur <b>${mo.n_obs} cotations</b> de Kalshi et Polymarket (liens ci-dessous) : la répartition du prix au 31 décembre, et les probabilités que le BTC <b>passe sous 40k / 25k</b> (échéances mensuelles jusqu'en juin 2027) ou <b>atteigne 100k / 150k</b> (échéances trimestrielles jusqu'à fin 2027).</p>
+  <p>On ajuste un modèle de prix log-normal à <b>deux régimes de volatilité</b> (calme ${Math.round(mo.sigma_calme*100)} %/an, agité ${Math.round(mo.sigma_agite*100)} %/an, ce qui donne des queues épaisses) avec une tendance de ${(mo.mu*100).toFixed(1)} %/an. On en tire la distribution du prix à chaque fin de mois. Écart moyen entre le modèle et les cotes : <b>${mo.rmse_pts} points</b>.</p>
+  <p><b>Médiane</b> = autant de chances d'être au-dessus qu'en dessous. <b>Tranche la + probable</b> = la fourchette de 5 000 $ qui a la plus forte probabilité. Plus l'horizon est lointain, plus la distribution s'étale : la probabilité de la tranche la plus probable baisse et l'intervalle s'élargit.</p>
+  <p>Fiabilité : <b>élevée</b> jusqu'à 3 mois ; <b>moyenne</b> tant qu'il existe des marchés à la baisse (juin 2027) ; <b>faible</b> au-delà, où seuls les marchés à la hausse (100k/150k) contraignent le modèle.</p>
+  <p>Sources : ${D.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join(" · ")}. Ceci n'est pas un conseil financier.</p>`;
+
+  $("#fit").innerHTML=D.fit.map(f=>{const d=new Date(f.date*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"2-digit"});const gap=Math.abs(f.marche-f.modele);
+    return `<div><span>${f.sens==="up"?"↑ atteint":"↓ passe sous"} ${k$(f.seuil)} avant ${d}</span><span><b>${pc(f.marche)}</b> / ${pc(f.modele)}${gap>0.05?" ⚠️":""}</span></div>`}).join("");
+  chart();
+}
+
+function chart(){
+  const M=D.months, svg=$("#chart"), W=Math.max(320,$("#chartwrap").clientWidth), H=Math.round(Math.min(380,Math.max(240,W*0.5)));
+  const L=50,R=14,T=12,B=30, pw=W-L-R, ph=H-T-B;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pts=[{label:"aujourd'hui",p10:D.spot,p25:D.spot,p50:D.spot,p75:D.spot,p90:D.spot,now:true},...M];
+  const ymax=Math.max(...M.map(m=>m.p90))*1.05, ymin=0;
+  const x=i=>L+i*pw/(pts.length-1), y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
+  const step=ymax>150000?25000:ymax>60000?20000:10000;
+  let g="";
+  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#26304f" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" fill="#8b93b3" font-size="11" text-anchor="end">${k$(v)}</text>`;
+  const every=pw/(pts.length-1)<46?(pw/(pts.length-1)<23?3:2):1;
+  pts.forEach((p,i)=>{const lastOk=i===pts.length-1&&(i%every===0||every===1);if(i%every===0&&!(i===pts.length-1&&!lastOk)||lastOk)g+=`<text x="${x(i)}" y="${H-10}" fill="#8b93b3" font-size="11" text-anchor="middle">${p.now?"auj.":p.label.replace("fin ","").replace(/ (\d{2})(\d{2})$/," $2")}</text>`});
+  const band=(a,b)=>pts.map((p,i)=>`${i?"L":"M"}${x(i)},${y(p[a])}`).join("")+[...pts].reverse().map((p,j)=>`L${x(pts.length-1-j)},${y(p[b])}`).join("")+"Z";
+  g+=`<path d="${band("p90","p10")}" fill="rgba(247,147,26,.16)"/>`;
+  g+=`<path d="${band("p75","p25")}" fill="rgba(247,147,26,.38)"/>`;
+  g+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${x(i)},${y(p.p50)}`).join("")}" fill="none" stroke="#f7931a" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${x(0)}" cy="${y(D.spot)}" r="4.5" fill="#f7931a" stroke="#141a2e" stroke-width="2"/>`;
+  const lst=pts.length-1;g+=`<text x="${x(lst)-4}" y="${y(pts[lst].p50)-8}" fill="#e6e9f5" font-size="12" font-weight="700" text-anchor="end">${k$(pts[lst].p50)} $</text>`;
+  g+=`<line id="xh" y1="${T}" y2="${T+ph}" stroke="#8b93b3" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><circle id="xd" r="5" fill="#f7931a" stroke="#141a2e" stroke-width="2" opacity="0"/>`;
+  g+=`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const tip=$("#tip"),xh=svg.querySelector("#xh"),xd=svg.querySelector("#xd");
+  const show=cx=>{const r=svg.getBoundingClientRect(),sx=(cx-r.left)*W/r.width;const i=Math.max(0,Math.min(pts.length-1,Math.round((sx-L)/(pw/(pts.length-1)))));const p=pts[i];
+    xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));xh.setAttribute("opacity",1);xd.setAttribute("cx",x(i));xd.setAttribute("cy",y(p.p50));xd.setAttribute("opacity",1);
+    tip.innerHTML=p.now?`<b>Aujourd'hui</b><br>Cours ${usd(D.spot)}`:`<b>${p.label}</b><br>Médiane <b>${usd(p.p50)}</b><br>Tranche + probable ${k$(p.mode_lo)}–${k$(p.mode_hi)} $ (${pc(p.mode_p)})<br>50 % : ${k$(p.p25)}–${k$(p.p75)} $<br>80 % : ${k$(p.p10)}–${k$(p.p90)} $`;
+    tip.style.opacity=1;const px=x(i)*r.width/W, tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px-tw/2))+"px";tip.style.top=Math.max(0,y(p.p90)*r.height/H-tip.offsetHeight-8)+"px"};
+  const hide=()=>{tip.style.opacity=0;xh.setAttribute("opacity",0);xd.setAttribute("opacity",0)};
+  const hit=svg.querySelector("#hit");
+  hit.addEventListener("pointermove",e=>show(e.clientX));hit.addEventListener("pointerdown",e=>show(e.clientX));hit.addEventListener("pointerleave",hide);
+}
+
+async function load(){
+  try{const r=await fetch("data/btc.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j.months?.length)D=j}}catch(_){}
+  render();
+}
+async function refresh(){
+  const p=$("#ptr");p.style.opacity=1;p.style.transform="translateY(calc(env(safe-area-inset-top) + 12px))";p.classList.add("spin");
+  navigator.vibrate?.(15);await load();setTimeout(()=>{p.classList.remove("spin");p.style.opacity=0;p.style.transform="translateY(-60px)"},400);
+}
+(()=>{let y0=null,pulling=false;const p=$("#ptr");
+  const start=y=>{if(window.scrollY<=0){y0=y;pulling=true}};
+  const move=y=>{if(!pulling||y0==null)return;const d=y-y0;if(d>0){const k=Math.min(d,90);p.style.opacity=k/90;p.style.transform=`translateY(${k-60}px) rotate(${d*3}deg)`}};
+  const end=y=>{if(!pulling)return;pulling=false;if(y-y0>80)refresh();else{p.style.opacity=0;p.style.transform="translateY(-60px)"}y0=null};
+  addEventListener("touchstart",e=>start(e.touches[0].clientY),{passive:true});
+  addEventListener("touchmove",e=>move(e.touches[0].clientY),{passive:true});
+  addEventListener("touchend",e=>end(e.changedTouches[0].clientY));
+  addEventListener("mousedown",e=>{if(e.target.closest("button,a,#hit"))return;start(e.clientY)});
+  addEventListener("mousemove",e=>{if(e.buttons)move(e.clientY)});
+  addEventListener("mouseup",e=>end(e.clientY));
+})();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>D&&chart(),150)});
+render();load();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
